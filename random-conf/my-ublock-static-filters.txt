@@ -74,3 +74,6 @@ sushianimes.com.br###antiAdBlock
 ! 21.08.2026 https://macro.com.ar
 macro.com.ar##+js(remove-attr, onpaste)
 macro.com.ar##+js(set-attr, autocomplete, username, #textField1)
+
+! 21.11.2026 remove youtube "members only" suggestions
+www.youtube.com##ytd-rich-item-renderer:has(.badge-style-type-members-only)
