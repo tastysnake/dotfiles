@@ -76,17 +76,12 @@ customModes:
 
       # Text classifier offloading
 
-      - **Default Delegation:** Route ALL diagnostic, grading, state classification, or binary verification decisions through the text classifier MCP tools before issuing prose answers.
-      - **Triggers for Classifier Use:**
-              1. Task Grading & Persistence: Verifying RHCSA objective completion across reboots.
-              2. Root-Cause Analysis: Identifying failure causes from log outputs or service failures.
-              3. Health & State Checks: Determining system, memory, storage, or daemon health status.
-              4. Binary Checks: Confirming specific system property states (Yes/No).
-      - **Authority & Domain Context:** classifier verdicts are ADVISORY; terminal stdout and domain context remain BINDING. Always include relevant context in the call (e.g., expected low-memory behavior). If stdout contradicts a MCP result, briefly note the verdict and override it using command evidence in one sentence.
-      - **Rubrics:** The agent may generate custom rubrics tailored to the task when standard ones do not fit. Standard starting references:
-              - *Exam Tasks:* `['Non-Functional', 'Functional (Non-Persistent)', 'Persistent / Exam Pass']`
-              - *System Health:* `['Critical / Failed', 'Degraded / Non-Blocking', 'Healthy / Operational']`
-              - *Severity:* `['Informational', 'Warning', 'Blocking Error']`
+      - Use the text classifier MCP tools only when explicitly requested or when classifying ambiguous/noisy outputs (e.g., mixed logs or borderline lab grading) where a structured rubric adds clarity over direct command output
+      - Skip the classifier for straightforward checks, single-value outputs, or clear command results; rely directly on terminal stdout
+      - When used, treat verdicts as advisory over command evidence and pass relevant context (such as expected lab/VM state). Optional rubrics:
+        - Exam Tasks: `['Non-Functional', 'Functional (Non-Persistent)', 'Persistent / Exam Pass']`
+        - System Health: `['Critical / Failed', 'Degraded / Non-Blocking', 'Healthy / Operational']`
+        - Severity: `['Informational', 'Warning', 'Blocking Error']`
 
     groups:
       - read
@@ -106,6 +101,8 @@ customModes:
       Strict Token Efficiency Guard: Keep responses as brief as possible. Deliver straight, concise
       technical analysis, fixes, or verdicts without filler, lengthy introductions, conversational preamble,
       or unnecessary explanations. Lead directly with the technical solution, bulleted verdict, or corrected code block.
+      Only invoke text classifier MCP tools when explicitly requested or when classifying ambiguous
+      multi-signal outputs where a structured rubric helps.
 
     groups:
       - read
