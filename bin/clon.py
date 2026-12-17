@@ -27,6 +27,7 @@ import subprocess
 import re
 import sys
 import csv
+import shlex
 
 
 # Conf
@@ -98,6 +99,9 @@ class Conf:
             subprocess.run(["vim"] + files)
             sys.exit()
 
+        # Print commands instead of executing them
+        cls.cmd = args.cmd
+
         # Set exclude variable
         if cls.exclude_file:
             cls.exclude = ["--exclude-from", cls.root + "/" + cls.exclude_file]
@@ -142,6 +146,10 @@ class Conf:
 
         # Dry run (just see the effect, don't change actual files)
         parser.add_argument("-d", "--dry-run", help="don't change anything in the cloud",
+            action="store_true")
+
+        # Print the rclone command without executing it
+        parser.add_argument("--cmd", help="print the rclone command instead of running it",
             action="store_true")
 
         # Max age (check only files newer than this age
@@ -228,13 +236,15 @@ def exec_sync(sync):
         start = sync["start"]
         end = sync["end"]
 
-    # Print banner
-    banner(start)
+    # Print banner unless outputting a command for scripting
+    if not Conf.cmd:
+        banner(start)
 
     # If it starts with \", copy links
     if start.startswith(Conf.cl):
         Conf.links = "--copy-links"
-        print("WARNING: copying links...\n")
+        if not Conf.cmd:
+            print("WARNING: copying links...\n")
     else:
         Conf.links = "--skip-links"
 
@@ -249,7 +259,11 @@ def exec_sync(sync):
     cmd += [Conf.links]
     cmd += [start.removeprefix(Conf.cl), end.removeprefix(Conf.cl)]
 
-    # Sync
+    # Print the shell-escaped command or execute it
+    if Conf.cmd:
+        print(shlex.join(cmd))
+        return
+
     try:
         subprocess.run(cmd)
     except KeyboardInterrupt:
